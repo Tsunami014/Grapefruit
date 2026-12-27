@@ -65,6 +65,7 @@ Spoiler::Spoiler(const QString& title, QWidget* parent) : QWidget(parent) {
         top->setUpdatesEnabled(false);
 
         contentArea.setMaximumHeight(checked ? QWIDGETSIZE_MAX : 0);
+        if (!checked) contentArea.setMinimumHeight(0);
 
         for (QWidget* w = this; w; w = w->parentWidget()) {
             if (QLayout* l = w->layout()) {

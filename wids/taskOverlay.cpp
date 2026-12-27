@@ -528,6 +528,9 @@ void TaskOverlay::paintEvent(QPaintEvent* event) {
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
     painter.fillRect(rect(), QColor(125, 125, 125, 125));
+    const int bbot = bbar->geometry().bottom();
+    painter.fillRect(QRect(0, bbot, width(), height() - bbot),
+                     MG->styls[Cols::SurfaceContainerLow]);
     painter.setPen(Qt::NoPen);
     painter.setBrush(MG->styls[Cols::SurfaceContainer]);
     painter.drawRoundedRect(contentsRect().marginsRemoved(totMargin()), 16, 16);

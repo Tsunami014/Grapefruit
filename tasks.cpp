@@ -40,6 +40,7 @@ TaskView::TaskView() {
 
         newtaskbtn = addBtn(":/assets/UI/plus.svg");
         connect(newtaskbtn, &QPushButton::clicked, this, [this](){
+            if (!canModifCat("add a task", this)) return;
             overlay = new TaskOverlay(newtask(), [this](){ redoTasks(); }, this, window());
             overlay->show();
             redoTasks();
@@ -116,7 +117,7 @@ TaskView::TaskView() {
 
         {scrl = new QScrollArea(this);
         scrl->setFrameShape(QFrame::NoFrame);
-        scrl->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+        scrl->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Ignored);
         scrl->setProperty("bg", true);
 
         scrl->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -186,7 +187,8 @@ void TaskView::redoTasks() {
 
         const int w = scrl->viewport()->width();
         const int h = tcatlay->heightForWidth(w);
-        scrl->setFixedHeight(h);
+        const int sb = scrl->horizontalScrollBar()->sizeHint().height();
+        scrl->setMinimumHeight(h + sb);
     });
 
     if (overlay) overlay->raise();
