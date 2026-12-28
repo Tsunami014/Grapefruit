@@ -68,6 +68,7 @@ Spoiler::Spoiler(const QString& title, QWidget* parent) : QWidget(parent) {
         if (!checked) contentArea.setMinimumHeight(0);
 
         for (QWidget* w = this; w; w = w->parentWidget()) {
+            if (auto* area = dynamic_cast<FlowContainer*>(w)) area->setMinimumHeight(0);
             if (QLayout* l = w->layout()) {
                 l->invalidate();
                 l->activate();

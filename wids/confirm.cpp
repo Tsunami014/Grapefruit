@@ -2,6 +2,7 @@
 #include "colours.hpp"
 #include "font.hpp"
 #include "extra/drag.hpp"
+#include "extra/popuparea.hpp"
 #include <QApplication>
 #include <QMouseEvent>
 #include <QPainter>
@@ -14,7 +15,7 @@
 #include <QStyle>
 
 ConfirmOverlay::ConfirmOverlay(QWidget* parent, bool scroll, QWidget* ref)
-        : QWidget(parent), ref(ref) {
+        : QWidget(parent) {
     auto* outerV = new QVBoxLayout(this);
     outerV->setContentsMargins(0,0,0,0);
     auto* outerH = new QHBoxLayout();
@@ -27,29 +28,9 @@ ConfirmOverlay::ConfirmOverlay(QWidget* parent, bool scroll, QWidget* ref)
     outerH->addStretch(1);
     outerH->addWidget(inner, 7);
     outerH->addStretch(1);
-
     inner->setObjectName("card");
 
-    setSze();
-    if (parent) parent->installEventFilter(this);
-    else qApp->installEventFilter(this);
-}
-bool ConfirmOverlay::eventFilter(QObject* watched, QEvent* event) {
-    if (watched == parent() && event->type() == QEvent::Resize) {
-        setSze();
-    }
-    return QWidget::eventFilter(watched, event);
-}
-void ConfirmOverlay::setSze() {
-    auto geom = QGuiApplication::primaryScreen()->geometry();
-    QRect av(ref->mapToGlobal(QPoint(0, 0)), ref->size());
-    setGeometry(geom);
-    setContentsMargins(
-        av.left()-geom.left(),
-        av.top()-geom.top(),
-        geom.right()-av.right(),
-        geom.bottom()-av.bottom()
-    );
+    new PopupFitter(this, ref);
 }
 
 void ConfirmOverlay::mousePressEvent(QMouseEvent* event) {

@@ -30,12 +30,7 @@ protected:
 
     void generateBot();
     void updateBot();
-
-    bool eventFilter(QObject* watched, QEvent* event) override;
-    void setSze();
 private:
-    QWidget* ref;
-
     QPointer<QWidget> bbar;
     QWidget* editWid;
     HlTxtEdit* edit;

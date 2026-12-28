@@ -3,6 +3,7 @@
 #include "game.hpp"
 #include "font.hpp"
 #include "extra/icon.hpp"
+#include "extra/popuparea.hpp"
 #include <QBoxLayout>
 #include <QPushButton>
 #include <QLabel>
@@ -18,12 +19,7 @@ constexpr int MARGIN = 8;
 RenameOverlay::RenameOverlay(QString title, QString initial,
         std::function<void(QString)> done,
         QWidget* ref, QWidget* parent
-        ) : QWidget(parent), ref(ref) {
-    if (parent) {
-        setGeometry(parent->rect());
-        parent->installEventFilter(this);
-    }
-
+        ) : QWidget(parent) {
     auto* outerV = new QVBoxLayout(this);
     outerV->setContentsMargins(0,0,0,0);
     auto* outerH = new QHBoxLayout();
@@ -70,26 +66,7 @@ RenameOverlay::RenameOverlay(QString title, QString initial,
     connect(btn, &QPushButton::clicked, le, &QLineEdit::returnPressed);
     hlay->addWidget(btn);
 
-    setSze();
-    if (parent) parent->installEventFilter(this);
-    else qApp->installEventFilter(this);
-}
-bool RenameOverlay::eventFilter(QObject* watched, QEvent* event) {
-    if (watched == parent() && event->type() == QEvent::Resize) {
-        setSze();
-    }
-    return QWidget::eventFilter(watched, event);
-}
-void RenameOverlay::setSze() {
-    auto geom = QGuiApplication::primaryScreen()->geometry();
-    QRect av(ref->mapToGlobal(QPoint(0, 0)), ref->size());
-    setGeometry(geom);
-    setContentsMargins(
-        av.left()-geom.left(),
-        av.top()-geom.top(),
-        geom.right()-av.right(),
-        geom.bottom()-av.bottom()
-    );
+    new PopupFitter(this, ref);
 }
 void RenameOverlay::keyPressEvent(QKeyEvent* event) {
     if (event->key() == Qt::Key_Back) {

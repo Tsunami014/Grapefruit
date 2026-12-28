@@ -2,6 +2,7 @@
 #include "game.hpp"
 #include "base/taskload.hpp"
 #include "base/quals.hpp"
+#include "extra/popuparea.hpp"
 #include "extra/itemopts.hpp"
 #include "extra/drag.hpp"
 #include "extra/date.hpp"
@@ -11,6 +12,7 @@
 #include "wids/slider.hpp"
 #include "wids/flow.hpp"
 #include "font.hpp"
+#include <QTimer>
 #include <QPainter>
 #include <QMouseEvent>
 #include <QBoxLayout>
@@ -158,7 +160,7 @@ TaskOverlay::TaskOverlay(
         std::shared_ptr<Task> task,
         std::function<void()> ondeath,
         QWidget* ref, QWidget* parent
-        ) : QWidget(parent), task(task), ondeath(ondeath), ref(ref) {
+        ) : QWidget(parent), task(task), ondeath(ondeath) {
     auto* lay = new QVBoxLayout(this);
     lay->setContentsMargins(0,0,0,0);
 
@@ -311,27 +313,7 @@ TaskOverlay::TaskOverlay(
         updateBot();
     });
 
-    setSze();
-    if (parent) parent->installEventFilter(this);
-    else qApp->installEventFilter(this);
-}
-
-bool TaskOverlay::eventFilter(QObject* watched, QEvent* event) {
-    if (watched == parent() && event->type() == QEvent::Resize) {
-        setSze();
-    }
-    return QWidget::eventFilter(watched, event);
-}
-void TaskOverlay::setSze() {
-    auto geom = QGuiApplication::primaryScreen()->geometry();
-    QRect av(ref->mapToGlobal(QPoint(0, 0)), ref->size());
-    setGeometry(geom);
-    setContentsMargins(
-        av.left()-geom.left(),
-        av.top()-geom.top(),
-        geom.right()-av.right(),
-        geom.bottom()-av.bottom()
-    );
+    new PopupFitter(this, ref);
 }
 
 void clearlay(QLayout* lay) {
